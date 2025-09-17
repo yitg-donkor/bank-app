@@ -1,0 +1,39 @@
+-- Create Database
+CREATE DATABASE IF NOT EXISTS bank_app;
+USE bank_app;
+
+-- Users Table
+CREATE TABLE users (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    first_name VARCHAR(50) NOT NULL,
+    last_name VARCHAR(50) NOT NULL,
+    email VARCHAR(100) UNIQUE NOT NULL,
+    password VARCHAR(255) NOT NULL,
+    account_number VARCHAR(8) UNIQUE NOT NULL,
+    balance DECIMAL(15,2) DEFAULT 0.00,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Transactions Table
+CREATE TABLE transactions (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    type ENUM('deposit', 'withdrawal', 'transfer') NOT NULL,
+    amount DECIMAL(15,2) NOT NULL,
+    to_account VARCHAR(8) NULL,
+    description TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+-- Insert sample data for testing (password for both accounts is 'password')
+INSERT INTO users (first_name, last_name, email, password, account_number, balance) VALUES
+('John', 'Doe', 'john.doe@email.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '12345678', 1000.00),
+('Jane', 'Smith', 'jane.smith@email.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '87654321', 2500.00);
+
+-- Sample transactions
+INSERT INTO transactions (user_id, type, amount, description) VALUES
+(1, 'deposit', 1000.00, 'Initial deposit'),
+(1, 'withdrawal', 50.00, 'ATM withdrawal'),
+(2, 'deposit', 2500.00, 'Initial deposit'),
+(2, 'deposit', 100.00, 'Salary deposit');
